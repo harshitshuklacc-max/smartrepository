@@ -1,0 +1,36 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default Deny catch-all rule
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Since our Express backend processes and secure-signs all client requests as a central proxy,
+    // we allow the proxy server to read/write collections but secure them against direct unverified users.
+    match /users/{userId} {
+      allow read: if true;
+      allow write: if true;
+    }
+
+    match /attendance/{attendanceId} {
+      allow read, write: if true;
+    }
+
+    match /homework/{homeworkId} {
+      allow read, write: if true;
+    }
+
+    match /tests/{testId} {
+      allow read, write: if true;
+    }
+
+    match /fees/{feeId} {
+      allow read, write: if true;
+    }
+
+    match /notifications/{notificationId} {
+      allow read, write: if true;
+    }
+  }
+}

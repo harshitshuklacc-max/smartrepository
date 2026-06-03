@@ -1,0 +1,133 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User accounts including Admins, Teachers, and Students with role-based attributes",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique user ID" },
+        "username": { "type": "string", "description": "Unique slug identifier for sign-in" },
+        "name": { "type": "string", "description": "Human name of student/teacher" },
+        "role": { "type": "string", "enum": ["ADMIN", "TEACHER", "STUDENT"], "description": "RBAC user role" },
+        "passwordHash": { "type": "string", "description": "SHA-256 hashed password" },
+        "createdAt": { "type": "number", "description": "Epoch timestamp when user was added" },
+        "assignedClass": { "type": "string", "description": "Active classroom name for student (e.g. Class 10)" },
+        "assignedClasses": { "type": "array", "description": "Classrooms overseen by a teacher" },
+        "assignedSubjects": { "type": "array", "description": "Academic subjects a teacher instructs" },
+        "parentName": { "type": "string", "description": "Primary parent/guardian name for students" },
+        "parentPhone": { "type": "string", "description": "Contact number of parent" },
+        "feeStatus": { "type": "string", "enum": ["ALL_PAID", "PENDING"], "description": "Outstanding fee status" },
+        "admissionNo": { "type": "string", "description": "Unique registration code for student" }
+      },
+      "required": ["id", "username", "name", "role", "passwordHash", "createdAt"]
+    },
+    "Attendance": {
+      "title": "Attendance",
+      "description": "Daily attendance status track for a student or teacher",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique attendance record ID" },
+        "userId": { "type": "string", "description": "Reference to the User document" },
+        "userRole": { "type": "string", "enum": ["TEACHER", "STUDENT"], "description": "Role of the marked member" },
+        "date": { "type": "string", "format": "date", "description": "Target date string (YYYY-MM-DD)" },
+        "status": { "type": "string", "enum": ["PRESENT", "ABSENT"], "description": "Daily entry status" }
+      },
+      "required": ["id", "userId", "userRole", "date", "status"]
+    },
+    "Homework": {
+      "title": "Homework",
+      "description": "Class curriculum task issued by teachers",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "classId": { "type": "string" },
+        "subject": { "type": "string" },
+        "dueDate": { "type": "string" },
+        "teacherId": { "type": "string" },
+        "teacherName": { "type": "string" },
+        "createdAt": { "type": "number" },
+        "submissions": { "type": "array" }
+      },
+      "required": ["id", "title", "classId", "subject", "dueDate", "teacherId", "teacherName", "createdAt"]
+    },
+    "Test": {
+      "title": "Test",
+      "description": "Class assessment with grades record",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "subject": { "type": "string" },
+        "classId": { "type": "string" },
+        "testDate": { "type": "string" },
+        "testTime": { "type": "string" },
+        "maxMarks": { "type": "number" },
+        "teacherId": { "type": "string" },
+        "teacherName": { "type": "string" },
+        "createdAt": { "type": "number" },
+        "results": { "type": "array" }
+      },
+      "required": ["id", "title", "subject", "classId", "testDate", "testTime", "maxMarks", "teacherId", "teacherName", "createdAt"]
+    },
+    "Fee": {
+      "title": "Fee",
+      "description": "Billing module listing monthly outstanding payments of a student",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "studentId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "classId": { "type": "string" },
+        "month": { "type": "string" },
+        "amount": { "type": "number" },
+        "status": { "type": "string", "enum": ["PAID", "PENDING"] },
+        "paidDate": { "type": "string" },
+        "receiptNo": { "type": "string" },
+        "remarks": { "type": "string" }
+      },
+      "required": ["id", "studentId", "studentName", "classId", "month", "amount", "status"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Real-time dispatch system alerts",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "type": { "type": "string", "enum": ["HOMEWORK", "TEST", "ANNOUNCEMENT", "FEES"] },
+        "targetClassId": { "type": "string" },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["id", "title", "message", "type", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "Academia core accounts partition"
+    },
+    "/attendance/{attendanceId}": {
+      "schema": "Attendance",
+      "description": "Academy members attendance ledger"
+    },
+    "/homework/{homeworkId}": {
+      "schema": "Homework",
+      "description": "Dispatched school home assignments"
+    },
+    "/tests/{testId}": {
+      "schema": "Test",
+      "description": "Dispatched exams ledger"
+    },
+    "/fees/{feeId}": {
+      "schema": "Fee",
+      "description": "Active student fee tracking collection"
+    },
+    "/notifications/{notificationId}": {
+      "schema": "Notification",
+      "description": "Broadcasting stream indices"
+    }
+  }
+}
